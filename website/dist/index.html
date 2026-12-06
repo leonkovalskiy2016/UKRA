@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090b">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="description" content="UKRA — локальний творчий простір для коду, таблиць, документів, завдань і дизайну.">
+  <title>UKRA — творчий простір на вашому комп’ютері</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти до вмісту</a>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="UKRA, на початок сторінки">
+      <span class="brand-mark" aria-hidden="true">U</span>
+      <span>UKRA</span>
+    </a>
+    <nav aria-label="Основна навігація">
+      <a href="#features">Можливості</a>
+      <a href="#privacy">Приватність</a>
+      <a href="#install">Встановлення</a>
+    </nav>
+    <a class="button button-small" href="#download">Завантажити</a>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow">ТВОРІТЬ ЛОКАЛЬНО</p>
+        <h1>Усі ваші ідеї.<br><span>Один простір.</span></h1>
+        <p class="hero-lead">UKRA об’єднує редактор коду, таблиці, документи, дошки завдань і графічний дизайн у робочому просторі для Windows і MacBook.</p>
+        <div class="hero-actions" id="download">
+          <a class="button button-primary" data-download="windows" href="#">Завантажити для Windows</a>
+          <a class="button button-secondary" data-download="mac" href="#">Завантажити для MacBook</a>
+        </div>
+        <p class="download-meta"><span data-version>Версія 0.4.1</span><span>Windows x64</span><span>macOS Universal</span><span>Без реєстрації</span></p>
+      </div>
+
+      <div class="hero-visual" aria-label="Попередній вигляд програми UKRA">
+        <div class="app-window">
+          <div class="window-topbar">
+            <div class="app-brand"><span class="app-brand-dot"></span>UKRA</div>
+            <div class="window-controls" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+          <div class="app-body">
+            <aside class="app-sidebar">
+              <div class="sidebar-label">ПРОЄКТИ</div>
+              <span class="sidebar-item active"><b>◇</b> Усі проєкти</span>
+              <span class="sidebar-item"><b>&lt;/&gt;</b> Код</span>
+              <span class="sidebar-item"><b>▦</b> Таблиці</span>
+              <span class="sidebar-item"><b>Aa</b> Документи</span>
+              <span class="sidebar-item"><b>✓</b> Завдання</span>
+              <span class="sidebar-item"><b>✦</b> Дизайн</span>
+            </aside>
+            <div class="app-canvas">
+              <div class="canvas-heading"><div><small>ВАШ ПРОСТІР</small><strong>Останні проєкти</strong></div><span class="create-pill">+ Create</span></div>
+              <div class="project-grid">
+                <article class="project-card code-card"><span>&lt;/&gt;</span><strong>Мій застосунок</strong><small>JavaScript</small></article>
+                <article class="project-card design-card"><span>✦</span><strong>Новий дизайн</strong><small>Design</small></article>
+                <article class="project-card sheet-card"><span>▦</span><strong>План витрат</strong><small>UKRA Sheet</small></article>
+                <article class="project-card board-card"><span>✓</span><strong>Завдання</strong><small>Task board</small></article>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="floating-chip chip-local"><span></span>Дані залишаються локально</div>
+        <div class="floating-chip chip-tools">5 редакторів</div>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="Основні переваги">
+      <span>Працює без облікового запису</span>
+      <span>Локальне збереження</span>
+      <span>Окремі збірки для Windows і Mac</span>
+      <span>Світла й темна теми</span>
+    </section>
+
+    <section class="section features" id="features">
+      <div class="section-heading">
+        <p class="eyebrow">П’ЯТЬ ІНСТРУМЕНТІВ</p>
+        <h2>Від першої думки<br>до готового результату.</h2>
+        <p>Не перемикайтеся між десятком програм. Відкрийте потрібний формат у UKRA та продовжуйте роботу в одному знайомому інтерфейсі.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card feature-large">
+          <span class="feature-icon code-icon">&lt;/&gt;</span>
+          <h3>Code</h3>
+          <p>Проєкти для JavaScript, TypeScript, Python, HTML, CSS, C++, C#, Java, Go, Rust і Lua з файлами, пошуком і запуском JavaScript.</p>
+          <div class="code-sample" aria-hidden="true"><span>1</span><code><b>function</b> hello(name) {</code><span>2</span><code>&nbsp;&nbsp;console.log(<i>`Привіт, ${name}!`</i>);</code><span>3</span><code>}</code></div>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon sheet-icon">▦</span>
+          <h3>Sheets</h3>
+          <p>Таблиці з формулами, форматуванням і CSV для розрахунків та планування.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon doc-icon">Aa</span>
+          <h3>Documents</h3>
+          <p>Чистий редактор нотаток і текстів з базовим форматуванням та експортом.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon board-icon">✓</span>
+          <h3>Task Board</h3>
+          <p>Канбан-дошка з колонками, пріоритетами, датами й перетягуванням карток.</p>
+        </article>
+        <article class="feature-card feature-accent">
+          <span class="feature-icon design-icon">✦</span>
+          <h3>Design</h3>
+          <p>Графічний редактор із текстом, фігурами, зображеннями, шарами, масштабом і PNG-експортом.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section demo-section" id="demo">
+      <div class="section-heading compact">
+        <p class="eyebrow">СПРОБУЙТЕ ІНТЕРФЕЙС</p>
+        <h2>Один стиль. Різні задачі.</h2>
+        <p>Перемикайте режими, щоб побачити, як UKRA адаптує робочий простір під кожен тип проєкту.</p>
+      </div>
+      <div class="demo-shell">
+        <div class="demo-tabs" role="tablist" aria-label="Демонстрація редакторів">
+          <button role="tab" aria-selected="true" aria-controls="panel-design" id="tab-design" data-demo="design">Design</button>
+          <button role="tab" aria-selected="false" aria-controls="panel-code" id="tab-code" data-demo="code" tabindex="-1">Code</button>
+          <button role="tab" aria-selected="false" aria-controls="panel-sheet" id="tab-sheet" data-demo="sheet" tabindex="-1">Sheets</button>
+        </div>
+        <div class="demo-window">
+          <div class="demo-topbar"><span>‹ Проєкти</span><strong id="demo-title">Постер</strong><span class="demo-save">Save</span></div>
+          <section class="demo-panel active" id="panel-design" role="tabpanel" aria-labelledby="tab-design">
+            <div class="design-tools"><span>Select</span><span>Text</span><span>Rectangle</span><span>Ellipse</span><span>Image</span></div>
+            <div class="design-workspace-preview">
+              <div class="design-page"><span class="shape shape-one"></span><span class="shape shape-two"></span><strong>CREATE<br>MORE.</strong></div>
+              <aside><small>PROPERTIES</small><label>X <b>124</b></label><label>Y <b>96</b></label><label>Opacity <b>100%</b></label><small>LAYERS</small><p>Headline</p><p>Ellipse</p><p>Background</p></aside>
+            </div>
+          </section>
+          <section class="demo-panel" id="panel-code" role="tabpanel" aria-labelledby="tab-code" hidden>
+            <div class="code-sidebar-preview"><span class="active">main.js</span><span>styles.css</span><span>index.html</span></div>
+            <pre class="code-editor-preview"><code><em>1</em> <b>const</b> app = <i>'UKRA'</i>;
+<em>2</em>
+<em>3</em> <b>function</b> create(project) {
+<em>4</em>   <b>return</b> { app, project };
+<em>5</em> }
+<em>6</em>
+<em>7</em> console.log(create(<i>'idea'</i>));</code></pre>
+          </section>
+          <section class="demo-panel" id="panel-sheet" role="tabpanel" aria-labelledby="tab-sheet" hidden>
+            <div class="sheet-preview" aria-hidden="true">
+              <b></b><b>A</b><b>B</b><b>C</b><b>D</b><b>E</b>
+              <b>1</b><span>Категорія</span><span>Січень</span><span>Лютий</span><span>Березень</span><span>Разом</span>
+              <b>2</b><span>Дизайн</span><span>4200</span><span>5100</span><span>4800</span><span class="formula">=SUM(B2:D2)</span>
+              <b>3</b><span>Розробка</span><span>8200</span><span>7600</span><span>9100</span><span class="formula">=SUM(B3:D3)</span>
+              <b>4</b><span>Інше</span><span>900</span><span>1200</span><span>700</span><span class="formula">=SUM(B4:D4)</span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="section privacy" id="privacy">
+      <div class="privacy-visual" aria-hidden="true">
+        <div class="privacy-orbit orbit-one"></div><div class="privacy-orbit orbit-two"></div>
+        <div class="privacy-core"><span>U</span><i></i></div>
+        <div class="file-chip file-one">main.js</div><div class="file-chip file-two">idea.ukra</div><div class="file-chip file-three">plan.csv</div>
+      </div>
+      <div class="privacy-copy">
+        <p class="eyebrow">ВАШ КОМП’ЮТЕР — ВАШ ПРОСТІР</p>
+        <h2>Проєкти залишаються у вас.</h2>
+        <p>UKRA зберігає робочі дані локально на комп’ютері. Для створення проєктів не потрібен обліковий запис або постійне підключення до інтернету.</p>
+        <ul>
+          <li><span>✓</span> Локальне збереження проєктів</li>
+          <li><span>✓</span> Експорт у зручні формати</li>
+          <li><span>✓</span> Без реєстрації для початку роботи</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section install" id="install">
+      <div class="section-heading compact">
+        <p class="eyebrow">ШВИДКИЙ СТАРТ</p>
+        <h2>Від завантаження до першого проєкту.</h2>
+      </div>
+      <ol class="install-steps">
+        <li><span>01</span><div><h3>Оберіть систему</h3><p>Завантажте Windows `.exe` або універсальний Mac `.zip` для Intel та Apple Silicon.</p></div></li>
+        <li><span>02</span><div><h3>Запустіть</h3><p>На Windows відкрийте `.exe`. На Mac розпакуйте ZIP і вперше відкрийте UKRA через правий клік → Open.</p></div></li>
+        <li><span>03</span><div><h3>Створюйте</h3><p>Оберіть Code, Sheet, Document, Task Board або Design і дайте проєкту унікальну назву.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="final-cta">
+      <div>
+        <p class="eyebrow">UKRA 0.4.1</p>
+        <h2>Ваш наступний проєкт<br>починається тут.</h2>
+        <p>Один файл. П’ять інструментів. Ваші ідеї.</p>
+      </div>
+      <div class="final-downloads">
+        <a class="button button-primary button-large" data-download="windows" href="#">Windows</a>
+        <a class="button button-secondary button-large" data-download="mac" href="#">MacBook</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">U</span><span>UKRA</span></a>
+    <p>Локальний творчий простір для Windows і macOS.</p>
+    <p>© <span id="year">2026</span> UKRA</p>
+  </footer>
+</body>
+</html>

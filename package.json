@@ -1,0 +1,53 @@
+{
+  "name": "ukra-desktop",
+  "version": "0.4.1",
+  "description": "UKRA — local creative workspace for code, sheets, documents, boards and design",
+  "main": "main.js",
+  "author": "UKRA",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build": "npm run build:win",
+    "build:win": "electron-builder --win portable --x64",
+    "build:mac": "electron-builder --mac zip --universal"
+  },
+  "devDependencies": {
+    "electron": "39.8.10",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "ua.ukra.desktop",
+    "productName": "UKRA",
+    "asar": true,
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "styles.css",
+      "renderer.js"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "UKRA-${version}-Windows-x64.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": ["universal"]
+        }
+      ],
+      "artifactName": "UKRA-${version}-mac-${arch}.${ext}",
+      "identity": null,
+      "category": "public.app-category.productivity"
+    }
+  }
+}

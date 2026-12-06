@@ -1,0 +1,7 @@
+/node_modules/
+/dist/
+website/dist/downloads/*.exe
+website/dist/downloads/*.zip
+*.log
+.DS_Store
+

@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; worker-src blob:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none';" />
+    <title>UKRA</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <header class="topbar drag-region">
+      <button id="brandButton" class="brand no-drag" aria-label="На головну">
+        <span class="brand-mark">U</span>
+        <span>UKRA</span>
+      </button>
+      <div class="top-actions no-drag">
+        <div class="theme-control" aria-label="Змінити тему">
+          <span class="sun-icon">☼</span>
+          <button id="themeToggle" class="theme-toggle" role="switch" aria-checked="false">
+            <span class="toggle-thumb"></span>
+          </button>
+          <span class="moon-icon">☾</span>
+        </div>
+        <button id="importButton" class="icon-button" title="Імпортувати проєкт" aria-label="Імпортувати проєкт">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 15v4h14v-4"/></svg>
+        </button>
+        <button id="createButton" class="primary-button"><span>+</span> Create</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="homeView" class="view active">
+        <div class="hero">
+          <div>
+            <p class="eyebrow">YOUR CREATIVE SPACE</p>
+            <h1>Створюйте.<br/><span>Просто.</span></h1>
+            <p class="hero-copy">Код і таблиці в одному спокійному просторі. Ваші проєкти зберігаються локально на цьому комп’ютері.</p>
+          </div>
+          <div class="hero-orb" aria-hidden="true"><span>&lt;/&gt;</span><i></i></div>
+        </div>
+        <div class="section-heading">
+          <div>
+            <h2>Ваші проєкти</h2>
+            <p id="projectCount">0 проєктів</p>
+          </div>
+          <div class="project-controls">
+            <label class="project-search" aria-label="Пошук проєктів">
+              <span>⌕</span>
+              <input id="projectSearch" placeholder="Пошук" />
+            </label>
+            <select id="projectSort" class="project-sort" aria-label="Сортування проєктів">
+              <option value="recent">Останні</option>
+              <option value="name">За назвою</option>
+              <option value="type">За типом</option>
+            </select>
+            <div class="segmented">
+              <button class="filter active" data-filter="all">Усі</button>
+              <button class="filter" data-filter="code">Код</button>
+              <button class="filter" data-filter="sheet">Таблиці</button>
+              <button class="filter" data-filter="document">Нотатки</button>
+              <button class="filter" data-filter="board">Завдання</button>
+              <button class="filter" data-filter="canvas">Design</button>
+            </div>
+          </div>
+        </div>
+        <div id="projectGrid" class="project-grid"></div>
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon"><span>＋</span></div>
+          <h3>Тут з’являться ваші ідеї</h3>
+          <p>Створіть перший проєкт для коду або таблицю.</p>
+          <button id="emptyCreateButton" class="secondary-button">Створити проєкт</button>
+        </div>
+      </section>
+
+      <section id="codeView" class="view workspace-view">
+        <aside class="sidebar">
+          <button class="back-button" data-home>‹ <span>Проєкти</span></button>
+          <div class="project-meta">
+            <div class="type-glyph code-glyph">&lt;/&gt;</div>
+            <div><small>CODE PROJECT</small><h2 id="codeProjectName"></h2></div>
+          </div>
+          <div class="sidebar-title">
+            <span>ФАЙЛИ</span>
+            <div class="file-actions">
+              <button id="addFileButton" title="Новий файл">＋</button>
+              <button id="renameFileButton" title="Перейменувати файл">✎</button>
+              <button id="duplicateFileButton" title="Дублювати файл">⧉</button>
+              <button id="deleteFileButton" title="Видалити файл">⌫</button>
+            </div>
+          </div>
+          <div id="fileList" class="file-list"></div>
+          <div class="sidebar-footer"><span class="status-dot"></span> Збережено локально</div>
+        </aside>
+        <div class="editor-shell">
+          <div class="workspace-toolbar">
+            <div id="fileTabs" class="file-tabs"></div>
+            <div class="toolbar-actions">
+              <button id="findCodeButton" class="small-button" title="Пошук (Ctrl+F)">Find</button>
+              <select id="languageSelect" aria-label="Мова програмування"></select>
+              <button id="exportCodeButton" class="small-button">Export</button>
+              <button id="runCodeButton" class="run-button">▶ Run</button>
+              <button id="saveCodeButton" class="accent-button">Save</button>
+            </div>
+          </div>
+          <div id="codeFindPanel" class="code-find-panel" aria-hidden="true">
+            <input id="findInput" placeholder="Знайти" />
+            <input id="replaceInput" placeholder="Замінити на" />
+            <button id="findPrevButton" title="Попереднє">↑</button>
+            <button id="findNextButton" title="Наступне">↓</button>
+            <button id="replaceOneButton">Replace</button>
+            <button id="replaceAllButton">All</button>
+            <button id="closeFindButton" title="Закрити">×</button>
+          </div>
+          <div class="code-editor-wrap">
+            <div id="lineNumbers" class="line-numbers">1</div>
+            <textarea id="codeEditor" spellcheck="false" aria-label="Редактор коду"></textarea>
+          </div>
+          <div id="codeConsole" class="code-console" aria-hidden="true">
+            <div class="console-header"><span><i></i> OUTPUT</span><div><button id="clearConsoleButton">Clear</button><button id="closeConsoleButton">×</button></div></div>
+            <div id="consoleOutput" class="console-output"><div class="console-hint">Натисніть Run, щоб запустити JavaScript в ізольованому середовищі.</div></div>
+          </div>
+          <div class="editor-status"><span id="languageStatus">JavaScript</span><span id="codeStats">1 line</span><span>UTF-8</span><span id="cursorStatus">Ln 1, Col 1</span></div>
+        </div>
+      </section>
+
+      <section id="sheetView" class="view workspace-view">
+        <div class="sheet-shell">
+          <div class="sheet-topbar">
+            <button class="back-button" data-home>‹ <span>Проєкти</span></button>
+            <div class="sheet-title-wrap"><span class="sheet-dot"></span><input id="sheetProjectName" aria-label="Назва таблиці" /></div>
+            <div class="toolbar-actions">
+              <button id="importCsvButton" class="small-button">Import CSV</button>
+              <button id="exportCsvButton" class="small-button">CSV</button>
+              <button id="exportSheetButton" class="small-button">Export</button>
+              <button id="saveSheetButton" class="accent-button">Save</button>
+            </div>
+          </div>
+          <div class="sheet-toolbar">
+            <button id="undoSheetButton" title="Скасувати (Ctrl+Z)" disabled>↶</button>
+            <button id="redoSheetButton" title="Повторити (Ctrl+Y)" disabled>↷</button>
+            <span class="divider"></span>
+            <button data-format="bold"><b>B</b></button>
+            <button data-format="italic"><i>I</i></button>
+            <span class="divider"></span>
+            <button data-format="left">≡</button>
+            <button data-format="center">≣</button>
+            <button data-format="right">≡</button>
+            <span class="divider"></span>
+            <button id="currencyButton">₴</button>
+            <button id="percentButton">%</button>
+            <span class="formula-label">fx</span>
+            <input id="formulaBar" placeholder="Введіть значення або формулу, наприклад =SUM(A1:A5)" />
+          </div>
+          <div id="spreadsheet" class="spreadsheet"></div>
+          <div class="sheet-tabs"><button class="active">Аркуш 1</button><button title="Додати аркуш">＋</button><span id="cellStatus">Готово</span></div>
+        </div>
+      </section>
+
+      <section id="documentView" class="view workspace-view">
+        <div class="document-shell">
+          <div class="document-topbar">
+            <button class="back-button" data-home>‹ <span>Проєкти</span></button>
+            <div class="document-title-wrap"><span class="document-dot"></span><input id="documentProjectName" aria-label="Назва документа" /></div>
+            <div class="toolbar-actions">
+              <button id="exportDocumentTxtButton" class="small-button">TXT</button>
+              <button id="exportDocumentHtmlButton" class="small-button">HTML</button>
+              <button id="saveDocumentButton" class="accent-button">Save</button>
+            </div>
+          </div>
+          <div class="document-toolbar">
+            <select id="documentBlockFormat" aria-label="Стиль абзацу">
+              <option value="p">Текст</option>
+              <option value="h1">Заголовок 1</option>
+              <option value="h2">Заголовок 2</option>
+              <option value="blockquote">Цитата</option>
+            </select>
+            <span class="divider"></span>
+            <button data-doc-command="bold" title="Жирний"><b>B</b></button>
+            <button data-doc-command="italic" title="Курсив"><i>I</i></button>
+            <button data-doc-command="underline" title="Підкреслений"><u>U</u></button>
+            <span class="divider"></span>
+            <button data-doc-command="insertUnorderedList" title="Список">• List</button>
+            <button data-doc-command="insertOrderedList" title="Нумерований список">1. List</button>
+            <button id="documentClearFormatButton" title="Очистити форматування">Clear</button>
+          </div>
+          <div class="document-stage">
+            <article id="documentEditor" class="document-page" contenteditable="true" spellcheck="true" data-placeholder="Почніть писати…"></article>
+          </div>
+          <div class="document-status"><span id="documentWordCount">0 слів</span><span id="documentCharCount">0 символів</span><span>Зберігається локально</span></div>
+        </div>
+      </section>
+
+      <section id="boardView" class="view workspace-view">
+        <div class="board-shell">
+          <div class="board-topbar">
+            <button class="back-button" data-home>‹ <span>Проєкти</span></button>
+            <div class="board-title-wrap"><span class="board-dot"></span><input id="boardProjectName" aria-label="Назва дошки" /></div>
+            <div class="toolbar-actions">
+              <button id="addBoardColumnButton" class="small-button">+ Column</button>
+              <button id="addBoardTaskButton" class="run-button">+ Task</button>
+              <button id="saveBoardButton" class="accent-button">Save</button>
+            </div>
+          </div>
+          <div id="kanbanBoard" class="kanban-board"></div>
+          <div class="board-status"><span id="boardTaskCount">0 tasks</span><span>Перетягуйте картки між колонками</span></div>
+        </div>
+      </section>
+
+      <section id="canvasView" class="view workspace-view">
+        <div class="canvas-shell">
+          <div class="canvas-topbar">
+            <button class="back-button" data-home>‹ <span>Проєкти</span></button>
+            <div class="canvas-title-wrap"><span class="canvas-dot"></span><input id="canvasProjectName" aria-label="Назва дизайну" /></div>
+            <div class="toolbar-actions">
+              <button id="exportCanvasButton" class="small-button">PNG</button>
+              <button id="saveCanvasButton" class="accent-button">Save</button>
+            </div>
+          </div>
+          <div class="design-toolbar">
+            <button id="designSelectButton" class="active" title="Вибір">↖ Select</button>
+            <button id="addTextButton" title="Додати текст">T Text</button>
+            <button id="addRectButton" title="Додати прямокутник">□ Rectangle</button>
+            <button id="addEllipseButton" title="Додати коло">○ Ellipse</button>
+            <button id="importDesignImageButton" title="Додати зображення">▧ Image</button>
+            <span class="divider"></span>
+            <button id="undoCanvasButton" title="Скасувати (Ctrl+Z)">↶ Undo</button>
+            <button id="redoCanvasButton" title="Повторити (Ctrl+Y)">↷ Redo</button>
+            <span class="design-toolbar-spacer"></span>
+            <button id="fitDesignButton" title="Вмістити полотно у вікно">Fit</button>
+            <label class="design-zoom-label"><span id="designZoomValue">75%</span><input id="designZoom" type="range" min="25" max="150" value="75" /></label>
+          </div>
+          <div class="design-workspace">
+            <div id="designStage" class="design-stage">
+              <div id="designArtboardWrap" class="design-artboard-wrap">
+                <div id="designArtboard" class="design-artboard">
+                  <div id="designObjects" class="design-objects"></div>
+                  <div id="designSelection" class="design-selection" hidden><span class="resize-handle resize-nw" data-resize="nw"></span><span class="resize-handle resize-ne" data-resize="ne"></span><span class="resize-handle resize-sw" data-resize="sw"></span><span class="resize-handle resize-se" data-resize="se"></span></div>
+                </div>
+              </div>
+            </div>
+            <aside class="design-inspector">
+              <section class="inspector-section">
+                <div class="inspector-heading">ARTBOARD</div>
+                <label class="inspector-row"><span>Background</span><input id="designBackground" type="color" value="#ffffff" /></label>
+              </section>
+              <section id="designProperties" class="inspector-section" hidden>
+                <div class="inspector-heading"><span>PROPERTIES</span><div><button id="duplicateDesignObjectButton" title="Дублювати">⧉</button><button id="deleteDesignObjectButton" title="Видалити">⌫</button></div></div>
+                <div class="property-grid"><label>X<input id="designX" type="number" /></label><label>Y<input id="designY" type="number" /></label><label>W<input id="designWidth" type="number" min="10" /></label><label>H<input id="designHeight" type="number" min="10" /></label></div>
+                <label id="designTextRow" class="inspector-column"><span>Text</span><textarea id="designText" rows="3"></textarea></label>
+                <label id="designFontRow" class="inspector-row"><span>Font</span><select id="designFontFamily"><option value="Inter, sans-serif">Inter</option><option value="Georgia, serif">Georgia</option><option value="Consolas, monospace">Mono</option></select></label>
+                <label id="designFontSizeRow" class="inspector-row"><span>Font size</span><input id="designFontSize" type="number" min="8" max="200" /></label>
+                <label class="inspector-row"><span>Fill</span><input id="designFill" type="color" /></label>
+                <label class="inspector-row"><span>Stroke</span><input id="designStroke" type="color" /></label>
+                <label class="inspector-row"><span>Border</span><input id="designStrokeWidth" type="number" min="0" max="30" /></label>
+                <label class="inspector-column"><span>Opacity <b id="designOpacityValue">100%</b></span><input id="designOpacity" type="range" min="0" max="100" value="100" /></label>
+              </section>
+              <section class="inspector-section layers-section">
+                <div class="inspector-heading"><span>LAYERS</span><div><button id="designLayerBackButton" title="Перемістити назад">↓</button><button id="designLayerForwardButton" title="Перемістити вперед">↑</button></div></div>
+                <div id="designLayers" class="design-layers"></div>
+              </section>
+            </aside>
+          </div>
+          <div class="canvas-status"><span id="designObjectCount">0 objects</span><span id="designSelectionStatus">No selection</span><span>1200 × 750</span></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="createModal" class="modal-backdrop" aria-hidden="true" inert>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button id="closeModalButton" class="modal-close" aria-label="Закрити">×</button>
+        <p class="eyebrow">NEW PROJECT</p>
+        <h2 id="modalTitle">Що створимо?</h2>
+        <p class="modal-copy">Оберіть формат. Його завжди можна експортувати пізніше.</p>
+        <div class="type-options">
+          <button class="type-option selected" data-type="code">
+            <span class="option-icon code-glyph">&lt;/&gt;</span>
+            <span><b>Code project</b><small>Редактор для різних мов</small></span><i>✓</i>
+          </button>
+          <button class="type-option" data-type="sheet">
+            <span class="option-icon sheet-glyph">▦</span>
+            <span><b>UKRA Sheet</b><small>Розумна таблиця</small></span><i>✓</i>
+          </button>
+          <button class="type-option" data-type="document">
+            <span class="option-icon document-glyph">Aa</span>
+            <span><b>Document</b><small>Нотатки та тексти</small></span><i>✓</i>
+          </button>
+          <button class="type-option" data-type="board">
+            <span class="option-icon board-glyph">✓</span>
+            <span><b>Task board</b><small>Kanban і завдання</small></span><i>✓</i>
+          </button>
+          <button class="type-option" data-type="canvas">
+            <span class="option-icon canvas-glyph">✦</span>
+            <span><b>Design</b><small>Графічний редактор</small></span><i>✓</i>
+          </button>
+        </div>
+        <label class="field-label" for="projectNameInput">Назва проєкту</label>
+        <input id="projectNameInput" class="name-input" maxlength="48" placeholder="Наприклад, Мій перший проєкт" />
+        <div id="languageField">
+          <label class="field-label" for="newProjectLanguage">Мова</label>
+          <select id="newProjectLanguage" class="name-input"></select>
+        </div>
+        <button id="confirmCreateButton" class="modal-create-button">Створити проєкт <span>→</span></button>
+      </div>
+    </div>
+
+    <div id="deleteModal" class="modal-backdrop" aria-hidden="true" inert>
+      <div class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+        <div class="delete-icon">⌫</div>
+        <h2 id="deleteModalTitle">Видалити проєкт?</h2>
+        <p id="deleteDescription" class="modal-copy">Проєкт <strong id="deleteProjectName"></strong> буде видалено з цього комп’ютера. Цю дію неможливо скасувати.</p>
+        <div class="delete-actions">
+          <button id="cancelDeleteButton" class="secondary-button">Скасувати</button>
+          <button id="confirmDeleteButton" class="danger-button">Видалити</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="renameModal" class="modal-backdrop" aria-hidden="true" inert>
+      <div class="modal rename-modal" role="dialog" aria-modal="true" aria-labelledby="renameModalTitle">
+        <button id="closeRenameButton" class="modal-close" aria-label="Закрити">×</button>
+        <p class="eyebrow">QUICK EDIT</p>
+        <h2 id="renameModalTitle">Нова назва</h2>
+        <p id="renameModalCopy" class="modal-copy">Введіть нову назву.</p>
+        <label id="renameInputLabel" class="field-label" for="renameInput">Назва</label>
+        <input id="renameInput" class="name-input" maxlength="80" />
+        <div class="rename-actions">
+          <button id="cancelRenameButton" class="secondary-button">Скасувати</button>
+          <button id="confirmRenameButton" class="accent-button">Готово</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="taskModal" class="modal-backdrop" aria-hidden="true" inert>
+      <div class="modal task-modal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+        <button id="closeTaskModalButton" class="modal-close" aria-label="Закрити">×</button>
+        <p class="eyebrow">TASK</p>
+        <h2 id="taskModalTitle">Нове завдання</h2>
+        <label class="field-label" for="taskTitleInput">Назва</label>
+        <input id="taskTitleInput" class="name-input" maxlength="100" placeholder="Що потрібно зробити?" />
+        <label class="field-label" for="taskDetailsInput">Опис</label>
+        <textarea id="taskDetailsInput" class="task-details-input" maxlength="600" placeholder="Додаткові деталі"></textarea>
+        <div class="task-field-grid">
+          <div><label class="field-label" for="taskColumnSelect">Колонка</label><select id="taskColumnSelect" class="name-input"></select></div>
+          <div><label class="field-label" for="taskPrioritySelect">Пріоритет</label><select id="taskPrioritySelect" class="name-input"><option value="low">Низький</option><option value="medium" selected>Середній</option><option value="high">Високий</option></select></div>
+          <div><label class="field-label" for="taskDueInput">Дата</label><input id="taskDueInput" class="name-input" type="date" /></div>
+        </div>
+        <div class="rename-actions">
+          <button id="cancelTaskButton" class="secondary-button">Скасувати</button>
+          <button id="saveTaskButton" class="accent-button">Зберегти</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"><span>✓</span><p></p></div>
+    <script src="renderer.js"></script>
+  </body>
+</html>
