@@ -24,6 +24,9 @@
           </button>
           <span class="moon-icon">☾</span>
         </div>
+        <button id="settingsButton" class="icon-button" title="Налаштування" aria-label="Відкрити налаштування">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.86 2.86-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21H9.55v-.09A1.7 1.7 0 0 0 8.5 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.86-2.86.06-.06A1.7 1.7 0 0 0 4.1 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H2V9.55h.4A1.7 1.7 0 0 0 4.1 8.5a1.7 1.7 0 0 0-.34-1.88l-.06-.06L6.56 3.7l.06.06A1.7 1.7 0 0 0 8.5 4.1a1.7 1.7 0 0 0 1-.6A1.7 1.7 0 0 0 9.9 2.4V2h4.05v.4a1.7 1.7 0 0 0 1.05 1.7 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.86 2.86-.06.06A1.7 1.7 0 0 0 19.4 8.5a1.7 1.7 0 0 0 .6 1 1.7 1.7 0 0 0 1.1.4h.4v4.05h-.4A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+        </button>
         <button id="importButton" class="icon-button" title="Імпортувати проєкт" aria-label="Імпортувати проєкт">
           <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 15v4h14v-4"/></svg>
         </button>
@@ -33,6 +36,18 @@
 
     <main>
       <section id="homeView" class="view active">
+        <div class="native-home-layout">
+          <aside class="native-sidebar" aria-label="Типи проєктів">
+            <p>ПРОЄКТИ</p>
+            <button class="active" data-native-filter="all"><span>◇</span> Усі проєкти</button>
+            <button data-native-filter="code"><span>&lt;/&gt;</span> Code</button>
+            <button data-native-filter="sheet"><span>▦</span> Sheets</button>
+            <button data-native-filter="document"><span>Aa</span> Document</button>
+            <button data-native-filter="board"><span>✓</span> Task Board</button>
+            <button data-native-filter="canvas"><span>✦</span> Design</button>
+            <div class="native-sidebar-note"><b>Native design</b><span>Компактний інтерфейс із Rust-концепту.</span></div>
+          </aside>
+          <div class="home-content">
         <div class="hero">
           <div>
             <p class="eyebrow">YOUR CREATIVE SPACE</p>
@@ -72,6 +87,8 @@
           <h3>Тут з’являться ваші ідеї</h3>
           <p>Створіть перший проєкт для коду або таблицю.</p>
           <button id="emptyCreateButton" class="secondary-button">Створити проєкт</button>
+        </div>
+          </div>
         </div>
       </section>
 
@@ -303,6 +320,63 @@
           <select id="newProjectLanguage" class="name-input"></select>
         </div>
         <button id="confirmCreateButton" class="modal-create-button">Створити проєкт <span>→</span></button>
+      </div>
+    </div>
+
+    <div id="settingsModal" class="modal-backdrop" aria-hidden="true" inert>
+      <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+        <button id="closeSettingsButton" class="modal-close" aria-label="Закрити">×</button>
+        <p class="eyebrow">PREFERENCES</p>
+        <h2 id="settingsModalTitle">Налаштування</h2>
+        <p class="modal-copy">Зміни застосовуються одразу та зберігаються на цьому комп’ютері.</p>
+
+        <section class="settings-section">
+          <div class="settings-heading"><b>Дизайн</b><span>Вигляд усієї програми</span></div>
+          <div class="design-choice-grid">
+            <button class="design-choice" data-ui-design="standard">
+              <span class="design-choice-preview standard-preview"><i></i><i></i><i></i></span>
+              <span><b>Standard</b><small>Поточний просторий дизайн</small></span>
+              <em>✓</em>
+            </button>
+            <button class="design-choice" data-ui-design="native">
+              <span class="design-choice-preview native-preview"><i></i><i></i><i></i></span>
+              <span><b>Native</b><small>Компактний Rust-концепт</small></span>
+              <em>✓</em>
+            </button>
+          </div>
+        </section>
+
+        <section class="settings-section settings-list">
+          <label class="settings-row" for="settingsTheme">
+            <span><b>Тема</b><small>Системна, світла або темна</small></span>
+            <select id="settingsTheme"><option value="system">Системна</option><option value="dark">Темна</option><option value="light">Світла</option></select>
+          </label>
+          <div class="settings-row">
+            <span><b>Акцент</b><small>Колір кнопок і виділення</small></span>
+            <div class="accent-choices" role="radiogroup" aria-label="Колір акценту">
+              <button data-accent="lime" aria-label="Лаймовий"></button>
+              <button data-accent="blue" aria-label="Синій"></button>
+              <button data-accent="pink" aria-label="Рожевий"></button>
+            </div>
+          </div>
+          <label class="settings-row" for="settingsCompact">
+            <span><b>Компактний режим</b><small>Менші відступи та картки</small></span>
+            <input id="settingsCompact" class="settings-switch" type="checkbox" />
+          </label>
+          <label class="settings-row" for="settingsAnimations">
+            <span><b>Анімації</b><small>Плавні переходи інтерфейсу</small></span>
+            <input id="settingsAnimations" class="settings-switch" type="checkbox" />
+          </label>
+          <label class="settings-row" for="settingsAutosave">
+            <span><b>Автозбереження</b><small>Зберігати зміни через 0,9 секунди</small></span>
+            <input id="settingsAutosave" class="settings-switch" type="checkbox" />
+          </label>
+        </section>
+
+        <div class="settings-actions">
+          <button id="resetSettingsButton" class="secondary-button">Скинути</button>
+          <button id="doneSettingsButton" class="accent-button">Готово</button>
+        </div>
       </div>
     </div>
 

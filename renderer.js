@@ -31,6 +31,32 @@ const state = {
   selectedObjectId: null, designInteraction: null, designZoom: .75, designAutoFit: true, designResizeObserver: null, designUndo: [], designRedo: []
 };
 
+const SETTINGS_KEY = 'ukra-settings-v1';
+const defaultSettings = Object.freeze({
+  design: 'standard',
+  theme: 'system',
+  accent: 'lime',
+  compact: false,
+  animations: true,
+  autosave: true
+});
+
+function loadSettings() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+    const settings = { ...defaultSettings, ...stored };
+    if (!['standard', 'native'].includes(settings.design)) settings.design = defaultSettings.design;
+    if (!['system', 'dark', 'light'].includes(settings.theme)) settings.theme = defaultSettings.theme;
+    if (!['lime', 'blue', 'pink'].includes(settings.accent)) settings.accent = defaultSettings.accent;
+    return settings;
+  } catch {
+    return { ...defaultSettings };
+  }
+}
+
+let appSettings = loadSettings();
+const systemThemeQuery = window.matchMedia('(prefers-color-scheme: light)');
+
 function id() { return `${Date.now()}-${Math.random().toString(16).slice(2)}`; }
 function escapeHtml(value = '') { return String(value).replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;' })[char]); }
 function cleanProjectName(value) { return String(value || '').trim().replace(/\s+/g, ' ').slice(0, 80); }
@@ -81,21 +107,70 @@ function showToast(message) {
   showToast.timer = setTimeout(() => $('#toast').classList.remove('show'), 1900);
 }
 
-function setTheme(light) {
+function settingsUseLightTheme() {
+  return appSettings.theme === 'light' || (appSettings.theme === 'system' && systemThemeQuery.matches);
+}
+
+function syncSettingsControls() {
+  const theme = $('#settingsTheme');
+  if (!theme) return;
+  theme.value = appSettings.theme;
+  $('#settingsCompact').checked = appSettings.compact;
+  $('#settingsAnimations').checked = appSettings.animations;
+  $('#settingsAutosave').checked = appSettings.autosave;
+  $$('.design-choice').forEach(button => button.classList.toggle('selected', button.dataset.uiDesign === appSettings.design));
+  $$('.accent-choices button').forEach(button => {
+    const selected = button.dataset.accent === appSettings.accent;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-checked', String(selected));
+    button.setAttribute('role', 'radio');
+  });
+}
+
+function applySettings({ persist = true } = {}) {
+  const light = settingsUseLightTheme();
   document.body.classList.toggle('light', light);
+  document.body.classList.toggle('ui-native', appSettings.design === 'native');
+  document.body.classList.toggle('compact-ui', appSettings.compact);
+  document.body.classList.toggle('reduce-motion', !appSettings.animations);
+  document.body.dataset.accent = appSettings.accent;
   $('#themeToggle').setAttribute('aria-checked', String(light));
-  localStorage.setItem('ukra-theme', light ? 'light' : 'dark');
+  $('#themeToggle').title = appSettings.theme === 'system' ? 'Системна тема' : light ? 'Світла тема' : 'Темна тема';
+  if (!appSettings.autosave) {
+    clearTimeout(state.saveTimer);
+    state.saveTimer = null;
+  }
+  if (persist) localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings));
+  syncSettingsControls();
+  const homeOpen = $('#homeView')?.classList.contains('active');
+  if (homeOpen) $('main').style.height = `calc(100vh - ${$('.topbar').offsetHeight}px)`;
+}
+
+function setTheme(light) {
+  appSettings.theme = light ? 'light' : 'dark';
+  applySettings();
+}
+
+function setSetting(key, value) {
+  appSettings = { ...appSettings, [key]: value };
+  applySettings();
 }
 
 function showView(viewId) {
   $$('.view').forEach(view => view.classList.toggle('active', view.id === viewId));
   const home = viewId === 'homeView';
   $('.topbar').style.display = home ? '' : 'none';
-  $('main').style.height = home ? 'calc(100vh - 84px)' : '100vh';
+  $('main').style.height = home ? `calc(100vh - ${$('.topbar').offsetHeight}px)` : '100vh';
   if (viewId !== 'codeView') stopCodeWorker();
 }
 
+function syncProjectFilters() {
+  $$('.filter').forEach(button => button.classList.toggle('active', button.dataset.filter === state.filter));
+  $$('[data-native-filter]').forEach(button => button.classList.toggle('active', button.dataset.nativeFilter === state.filter));
+}
+
 function renderProjects() {
+  syncProjectFilters();
   const query = state.query.trim().toLocaleLowerCase('uk');
   const visible = state.projects
     .filter(project => state.filter === 'all' || project.type === state.filter)
@@ -156,6 +231,30 @@ function closeModal() {
   $('#createModal').inert = true;
   syncModalState();
 }
+
+function openSettingsModal() {
+  closeProjectMenu();
+  syncSettingsControls();
+  $('#settingsModal').inert = false;
+  $('#settingsModal').classList.add('open');
+  $('#settingsModal').setAttribute('aria-hidden', 'false');
+  syncModalState();
+  requestAnimationFrame(() => $('#closeSettingsButton').focus({ preventScroll: true }));
+}
+
+function closeSettingsModal() {
+  $('#settingsModal').classList.remove('open');
+  $('#settingsModal').setAttribute('aria-hidden', 'true');
+  $('#settingsModal').inert = true;
+  syncModalState();
+}
+
+function resetSettings() {
+  appSettings = { ...defaultSettings };
+  applySettings();
+  showToast('Налаштування скинуто');
+}
+
 function openDeleteModal(target, kind = 'project', index = null) {
   closeProjectMenu();
   state.pendingDelete = kind === 'project' ? { kind, id: target.id } : { kind, index };
@@ -403,7 +502,7 @@ async function saveActiveProject(message = true) {
 function scheduleSave() {
   clearTimeout(state.saveTimer);
   const projectId = state.activeProject?.id;
-  if (!projectId) return;
+  if (!projectId || !appSettings.autosave) return;
   state.saveTimer = setTimeout(() => {
     state.saveTimer = null;
     const workspaceOpen = ['codeView', 'sheetView', 'documentView', 'boardView', 'canvasView'].some(view => $(`#${view}`).classList.contains('active'));
@@ -1565,6 +1664,18 @@ function nudgeDesignObject(dx, dy) {
 
 function setupEvents() {
   $('#themeToggle').addEventListener('click', () => setTheme(!document.body.classList.contains('light')));
+  $('#settingsButton').addEventListener('click', openSettingsModal);
+  $('#closeSettingsButton').addEventListener('click', closeSettingsModal);
+  $('#doneSettingsButton').addEventListener('click', closeSettingsModal);
+  $('#resetSettingsButton').addEventListener('click', resetSettings);
+  $('#settingsModal').addEventListener('click', event => { if (event.target === $('#settingsModal')) closeSettingsModal(); });
+  $$('.design-choice').forEach(button => button.addEventListener('click', () => setSetting('design', button.dataset.uiDesign)));
+  $('#settingsTheme').addEventListener('change', event => setSetting('theme', event.target.value));
+  $$('.accent-choices button').forEach(button => button.addEventListener('click', () => setSetting('accent', button.dataset.accent)));
+  $('#settingsCompact').addEventListener('change', event => setSetting('compact', event.target.checked));
+  $('#settingsAnimations').addEventListener('change', event => setSetting('animations', event.target.checked));
+  $('#settingsAutosave').addEventListener('change', event => setSetting('autosave', event.target.checked));
+  systemThemeQuery.addEventListener('change', () => { if (appSettings.theme === 'system') applySettings({ persist: false }); });
   [$('#createButton'), $('#emptyCreateButton')].forEach(button => button.addEventListener('click', openModal));
   $('#closeModalButton').addEventListener('click', closeModal);
   $('#createModal').addEventListener('click', event => { if (event.target === $('#createModal')) closeModal(); });
@@ -1607,7 +1718,8 @@ function setupEvents() {
   $('#projectNameInput').addEventListener('keydown', event => { if (event.key === 'Enter') createProject(); });
   $('#brandButton').addEventListener('click', () => { renderProjects(); showView('homeView'); });
   $$('[data-home]').forEach(button => button.addEventListener('click', leaveProject));
-  $$('.filter').forEach(button => button.addEventListener('click', () => { state.filter = button.dataset.filter; $$('.filter').forEach(item => item.classList.toggle('active', item === button)); renderProjects(); }));
+  $$('.filter').forEach(button => button.addEventListener('click', () => { state.filter = button.dataset.filter; renderProjects(); }));
+  $$('[data-native-filter]').forEach(button => button.addEventListener('click', () => { state.filter = button.dataset.nativeFilter; renderProjects(); }));
   $('#projectSearch').addEventListener('input', event => { state.query = event.target.value; state.openMenuId = null; renderProjects(); });
   $('#projectSort').addEventListener('change', event => { state.sort = event.target.value; state.openMenuId = null; renderProjects(); });
   $('#projectGrid').addEventListener('click', async event => {
@@ -1828,7 +1940,7 @@ function setupEvents() {
   document.addEventListener('pointercancel', endDesignInteraction);
 
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') { closeFindPanel(); closeRenameModal(); closeTaskModal(); closeModal(); closeDeleteModal(); closeProjectMenu(); }
+    if (event.key === 'Escape') { closeFindPanel(); closeRenameModal(); closeTaskModal(); closeSettingsModal(); closeModal(); closeDeleteModal(); closeProjectMenu(); }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's' && ['codeView', 'sheetView', 'documentView', 'boardView', 'canvasView'].some(view => $(`#${view}`).classList.contains('active'))) { event.preventDefault(); saveActiveProject(); }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f' && $('#codeView').classList.contains('active')) { event.preventDefault(); openFindPanel(); }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'h' && $('#codeView').classList.contains('active')) { event.preventDefault(); openFindPanel('replace'); }
@@ -1855,7 +1967,11 @@ async function init() {
   const options = Object.entries(languages).map(([value, info]) => `<option value="${value}">${info.label}</option>`).join('');
   $('#newProjectLanguage').innerHTML = options;
   $('#languageSelect').innerHTML = options;
-  setTheme(localStorage.getItem('ukra-theme') === 'light');
+  if (!localStorage.getItem(SETTINGS_KEY)) {
+    const legacyTheme = localStorage.getItem('ukra-theme');
+    if (legacyTheme === 'light' || legacyTheme === 'dark') appSettings.theme = legacyTheme;
+  }
+  applySettings();
   state.projects = await window.ukra.listProjects();
   renderProjects();
   setupEvents();

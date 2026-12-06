@@ -8,7 +8,7 @@ on:
       tag:
         description: Release tag
         required: true
-        default: v0.4.1
+        default: v0.5.0
 
 permissions:
   contents: write
@@ -40,7 +40,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
-        run: gh release upload "$RELEASE_TAG" "dist/UKRA-0.4.1-Windows-x64.exe" --repo "$GITHUB_REPOSITORY" --clobber
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          gh release upload "$RELEASE_TAG" "dist/UKRA-${VERSION}-Windows-x64.exe" --repo "$GITHUB_REPOSITORY" --clobber
 
   mac:
     needs: create-release
@@ -58,7 +60,9 @@ jobs:
       - name: Upload Mac build
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$RELEASE_TAG" "dist/UKRA-0.4.1-mac-universal.zip" --repo "$GITHUB_REPOSITORY" --clobber
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          gh release upload "$RELEASE_TAG" "dist/UKRA-${VERSION}-mac-universal.zip" --repo "$GITHUB_REPOSITORY" --clobber
 
   publish-release:
     needs: [windows, mac]

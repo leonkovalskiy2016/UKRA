@@ -4,11 +4,11 @@
 
 ## Завантаження застосунку
 
-Кнопки автоматично ведуть у GitHub Release `v0.4.1` на два окремі файли:
+Кнопки автоматично ведуть у GitHub Release `v0.5.0` на два окремі файли:
 
 ```text
-UKRA-0.4.1-Windows-x64.exe
-UKRA-0.4.1-mac-universal.zip
+UKRA-0.5.0-Windows-x64.exe
+UKRA-0.5.0-mac-universal.zip
 ```
 
 Windows і macOS потребують різних збірок. Mac ZIP універсальний для Intel та Apple Silicon, але без Apple-підпису, тому для першого запуску треба скористатися правим кліком → Open.
@@ -22,8 +22,8 @@ Workflow `.github/workflows/release.yml` збирає обидва файли н
 3. Створіть і надішліть тег релізу:
 
 ```powershell
-git tag v0.4.1
-git push origin v0.4.1
+git tag v0.5.0
+git push origin v0.5.0
 ```
 
 4. Дочекайтеся workflow `Build Windows and Mac release`.
