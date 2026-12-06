@@ -8,8 +8,8 @@
   "scripts": {
     "start": "electron .",
     "build": "npm run build:win",
-    "build:win": "electron-builder --win portable --x64",
-    "build:mac": "electron-builder --mac zip --universal"
+    "build:win": "electron-builder --win portable --x64 --publish never",
+    "build:mac": "electron-builder --mac zip --universal --publish never"
   },
   "devDependencies": {
     "electron": "39.8.10",
