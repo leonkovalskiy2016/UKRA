@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, session } = require('electron');
 const path = require('path');
 const fs = require('fs/promises');
 
@@ -189,6 +189,13 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  session.defaultSession.setPermissionCheckHandler((_webContents, permission, requestingOrigin) => {
+    return permission === 'media' && requestingOrigin.startsWith('file://');
+  });
+  session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
+    const trusted = webContents === mainWindow?.webContents && webContents.getURL().startsWith('file://');
+    callback(permission === 'media' && trusted);
+  });
   ipcMain.handle('projects:list', () => mutateProjects(async projects => ensureUniqueProjectNames(projects)));
   ipcMain.handle('projects:save', (_event, project) => mutateProjects(async projects => {
     const now = new Date().toISOString();

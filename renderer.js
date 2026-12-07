@@ -1977,4 +1977,6 @@ async function init() {
   setupEvents();
 }
 
+window.ukraNavigate = showView;
+window.ukraToast = showToast;
 init();

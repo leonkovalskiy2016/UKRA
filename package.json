@@ -1,7 +1,7 @@
 {
   "name": "ukra-desktop",
-  "version": "0.5.0",
-  "description": "UKRA — local creative workspace for code, sheets, documents, boards and design",
+  "version": "0.6.0-beta.1",
+  "description": "UKRA — creative workspace with code, sheets, documents, design and P2P Messenger",
   "main": "main.js",
   "author": "UKRA",
   "license": "MIT",
@@ -24,7 +24,11 @@
       "preload.js",
       "index.html",
       "styles.css",
-      "renderer.js"
+      "renderer.js",
+      "messenger.css",
+      "messenger.js",
+      "vendor/peerjs.min.js",
+      "vendor/PEERJS-LICENSE"
     ],
     "directories": {
       "output": "dist"
@@ -47,7 +51,11 @@
       ],
       "artifactName": "UKRA-${version}-mac-${arch}.${ext}",
       "identity": null,
-      "category": "public.app-category.productivity"
+      "category": "public.app-category.productivity",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "UKRA Messenger використовує мікрофон для аудіо- та відеодзвінків.",
+        "NSCameraUsageDescription": "UKRA Messenger використовує камеру для відеодзвінків."
+      }
     }
   }
 }
