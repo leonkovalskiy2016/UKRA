@@ -23,7 +23,13 @@ jobs:
       - name: Create draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "UKRA ${RELEASE_TAG#v}" --notes "UKRA for Windows and macOS. The macOS build is unsigned; use right-click → Open on first launch." --draft --verify-tag
+        run: |
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            exit 0
+          fi
+          FLAGS=(--draft --verify-tag)
+          if [[ "$RELEASE_TAG" == *-* ]]; then FLAGS+=(--prerelease); fi
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "UKRA ${RELEASE_TAG#v}" --notes "UKRA for Windows and macOS. The macOS build is unsigned; use right-click → Open on first launch." "${FLAGS[@]}"
 
   windows:
     needs: create-release
@@ -71,5 +77,10 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+        run: |
+          if [[ "$RELEASE_TAG" == *-* ]]; then
+            gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease=true --latest=false
+          else
+            gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease=false --latest=true
+          fi
 
