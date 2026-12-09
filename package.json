@@ -1,19 +1,22 @@
 {
   "name": "ukra-desktop",
-  "version": "0.5.0",
-  "description": "UKRA — local creative workspace for code, sheets, documents, boards and design",
+  "version": "0.6.0-beta.2",
+  "description": "UKRA — creative workspace with code, sheets, documents, design and P2P Messenger",
   "main": "main.js",
   "author": "UKRA",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
     "build": "npm run build:win",
-    "build:win": "electron-builder --win portable --x64 --publish never",
+    "build:win": "electron-builder --win nsis --x64 --publish never",
     "build:mac": "electron-builder --mac zip --universal --publish never"
   },
   "devDependencies": {
     "electron": "39.8.10",
     "electron-builder": "26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
   },
   "build": {
     "appId": "ua.ukra.desktop",
@@ -24,19 +27,41 @@
       "preload.js",
       "index.html",
       "styles.css",
-      "renderer.js"
+      "renderer.js",
+      "messenger.css",
+      "messenger.js",
+      "vendor/peerjs.min.js",
+      "vendor/PEERJS-LICENSE"
     ],
     "directories": {
       "output": "dist"
     },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "leonkovalskiy2016",
+        "repo": "UKRA",
+        "releaseType": "release"
+      }
+    ],
     "win": {
       "target": [
         {
-          "target": "portable",
+          "target": "nsis",
           "arch": ["x64"]
         }
       ],
-      "artifactName": "UKRA-${version}-Windows-x64.${ext}"
+      "artifactName": "UKRA-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "UKRA",
+      "deleteAppDataOnUninstall": false
     },
     "mac": {
       "target": [
@@ -47,7 +72,11 @@
       ],
       "artifactName": "UKRA-${version}-mac-${arch}.${ext}",
       "identity": null,
-      "category": "public.app-category.productivity"
+      "category": "public.app-category.productivity",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "UKRA Messenger використовує мікрофон для аудіо- та відеодзвінків.",
+        "NSCameraUsageDescription": "UKRA Messenger використовує камеру для відеодзвінків."
+      }
     }
   }
 }

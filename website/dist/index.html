@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#09090b">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="description" content="UKRA — локальний творчий простір для коду, таблиць, документів, завдань і дизайну.">
+  <meta name="description" content="UKRA — творчий простір для коду, таблиць, документів, завдань, дизайну та P2P Messenger.">
   <title>UKRA — творчий простір на вашому комп’ютері</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="script.js?v=0.5.0" defer></script>
+  <script src="script.js?v=0.6.0-beta.2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти до вмісту</a>
@@ -32,12 +32,12 @@
       <div class="hero-copy">
         <p class="eyebrow">ТВОРІТЬ ЛОКАЛЬНО</p>
         <h1>Усі ваші ідеї.<br><span>Один простір.</span></h1>
-        <p class="hero-lead">UKRA об’єднує редактор коду, таблиці, документи, дошки завдань і графічний дизайн у робочому просторі для Windows і MacBook.</p>
+        <p class="hero-lead">UKRA об’єднує код, таблиці, документи, завдання, графічний дизайн і P2P Messenger у робочому просторі для Windows і MacBook.</p>
         <div class="hero-actions" id="download">
           <a class="button button-primary" data-download="windows" href="#">Завантажити для Windows</a>
           <a class="button button-secondary" data-download="mac" href="#">Завантажити для MacBook</a>
         </div>
-        <p class="download-meta"><span data-version>Версія 0.5.0</span><span>Windows x64</span><span>macOS Universal</span><span>Без реєстрації</span></p>
+        <p class="download-meta"><span data-version>Версія 0.6.0-beta.2</span><span>Windows Setup</span><span>macOS Universal</span><span>Messenger beta</span></p>
       </div>
 
       <div class="hero-visual" aria-label="Попередній вигляд програми UKRA">
@@ -55,6 +55,7 @@
               <span class="sidebar-item"><b>Aa</b> Документи</span>
               <span class="sidebar-item"><b>✓</b> Завдання</span>
               <span class="sidebar-item"><b>✦</b> Дизайн</span>
+              <span class="sidebar-item"><b>✉</b> Messenger</span>
             </aside>
             <div class="app-canvas">
               <div class="canvas-heading"><div><small>ВАШ ПРОСТІР</small><strong>Останні проєкти</strong></div><span class="create-pill">+ Create</span></div>
@@ -68,7 +69,7 @@
           </div>
         </div>
         <div class="floating-chip chip-local"><span></span>Дані залишаються локально</div>
-        <div class="floating-chip chip-tools">5 редакторів</div>
+        <div class="floating-chip chip-tools">6 інструментів</div>
       </div>
     </section>
 
@@ -76,12 +77,12 @@
       <span>Працює без облікового запису</span>
       <span>Локальне збереження</span>
       <span>Окремі збірки для Windows і Mac</span>
-      <span>Світла й темна теми</span>
+      <span>Автооновлення Windows</span>
     </section>
 
     <section class="section features" id="features">
       <div class="section-heading">
-        <p class="eyebrow">П’ЯТЬ ІНСТРУМЕНТІВ</p>
+        <p class="eyebrow">ШІСТЬ ІНСТРУМЕНТІВ</p>
         <h2>Від першої думки<br>до готового результату.</h2>
         <p>Не перемикайтеся між десятком програм. Відкрийте потрібний формат у UKRA та продовжуйте роботу в одному знайомому інтерфейсі.</p>
       </div>
@@ -111,6 +112,11 @@
           <span class="feature-icon design-icon">✦</span>
           <h3>Design</h3>
           <p>Графічний редактор із текстом, фігурами, зображеннями, шарами, масштабом і PNG-експортом.</p>
+        </article>
+        <article class="feature-card feature-messenger">
+          <span class="feature-icon messenger-icon">✉</span>
+          <h3>Messenger</h3>
+          <p>Особисті та групові P2P-чати за нікнеймом, а також аудіо- й відеодзвінки між користувачами онлайн.</p>
         </article>
       </div>
     </section>
@@ -168,11 +174,12 @@
       <div class="privacy-copy">
         <p class="eyebrow">ВАШ КОМП’ЮТЕР — ВАШ ПРОСТІР</p>
         <h2>Проєкти залишаються у вас.</h2>
-        <p>UKRA зберігає робочі дані локально на комп’ютері. Для створення проєктів не потрібен обліковий запис або постійне підключення до інтернету.</p>
+        <p>UKRA зберігає робочі проєкти локально на комп’ютері. Для редакторів не потрібен обліковий запис; Messenger використовує пряме P2P-з’єднання між користувачами онлайн.</p>
         <ul>
           <li><span>✓</span> Локальне збереження проєктів</li>
           <li><span>✓</span> Експорт у зручні формати</li>
           <li><span>✓</span> Без реєстрації для початку роботи</li>
+          <li><span>✓</span> P2P-повідомлення без центрального сховища чатів</li>
         </ul>
       </div>
     </section>
@@ -183,17 +190,17 @@
         <h2>Від завантаження до першого проєкту.</h2>
       </div>
       <ol class="install-steps">
-        <li><span>01</span><div><h3>Оберіть систему</h3><p>Завантажте Windows `.exe` або універсальний Mac `.zip` для Intel та Apple Silicon.</p></div></li>
-        <li><span>02</span><div><h3>Запустіть</h3><p>На Windows відкрийте `.exe`. На Mac розпакуйте ZIP і вперше відкрийте UKRA через правий клік → Open.</p></div></li>
-        <li><span>03</span><div><h3>Створюйте</h3><p>Оберіть Code, Sheet, Document, Task Board або Design і дайте проєкту унікальну назву.</p></div></li>
+        <li><span>01</span><div><h3>Оберіть систему</h3><p>Завантажте Windows Setup або універсальний Mac `.zip` для Intel та Apple Silicon.</p></div></li>
+        <li><span>02</span><div><h3>Встановіть</h3><p>На Windows запустіть Setup — наступні версії UKRA оновлюватимуться автоматично. На Mac розпакуйте ZIP і вперше відкрийте UKRA через правий клік → Open.</p></div></li>
+        <li><span>03</span><div><h3>Створюйте й спілкуйтеся</h3><p>Працюйте в редакторах або відкрийте Messenger, створіть нікнейм і знайдіть іншого користувача.</p></div></li>
       </ol>
     </section>
 
     <section class="final-cta">
       <div>
-        <p class="eyebrow">UKRA 0.5.0</p>
+        <p class="eyebrow">UKRA 0.6.0-beta.2</p>
         <h2>Ваш наступний проєкт<br>починається тут.</h2>
-        <p>Один файл. П’ять інструментів. Ваші ідеї.</p>
+        <p>Одна програма. Шість інструментів. Ваші ідеї та розмови.</p>
       </div>
       <div class="final-downloads">
         <a class="button button-primary button-large" data-download="windows" href="#">Windows</a>

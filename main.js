@@ -1,9 +1,99 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, session } = require('electron');
 const path = require('path');
 const fs = require('fs/promises');
 
+let autoUpdater = null;
+try {
+  ({ autoUpdater } = require('electron-updater'));
+} catch (error) {
+  console.warn('Automatic updates are unavailable in this development run:', error.message);
+}
+
 let mainWindow;
 let mutationQueue = Promise.resolve();
+let updateState = { state: 'idle', version: app.getVersion(), progress: 0 };
+let updateCheckTimer = null;
+let updatePromptOpen = false;
+
+function sendUpdateState(nextState) {
+  updateState = { ...updateState, ...nextState };
+  if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.webContents.isDestroyed()) {
+    mainWindow.webContents.send('updates:status', updateState);
+  }
+  return updateState;
+}
+
+async function checkForUpdates(manual = false) {
+  if (process.platform !== 'win32') {
+    return sendUpdateState({ state: 'manual-only', message: 'На macOS оновлення поки встановлюються вручну.' });
+  }
+  if (!app.isPackaged || !autoUpdater) {
+    return sendUpdateState({ state: 'development', message: 'Автооновлення працює у встановленій Windows-версії.' });
+  }
+  try {
+    if (manual) sendUpdateState({ state: 'checking', message: 'Перевіряємо оновлення…' });
+    await autoUpdater.checkForUpdates();
+    return updateState;
+  } catch (error) {
+    console.error('Update check failed:', error);
+    return sendUpdateState({ state: 'error', message: 'Не вдалося перевірити оновлення.' });
+  }
+}
+
+function installDownloadedUpdate() {
+  if (!autoUpdater || updateState.state !== 'downloaded') return false;
+  setImmediate(() => autoUpdater.quitAndInstall(false, true));
+  return true;
+}
+
+function setupAutoUpdater() {
+  if (process.platform !== 'win32' || !app.isPackaged || !autoUpdater) {
+    sendUpdateState({
+      state: process.platform === 'win32' ? 'development' : 'manual-only',
+      message: process.platform === 'win32' ? 'Автооновлення працює у встановленій версії.' : 'На macOS оновлення поки встановлюються вручну.'
+    });
+    return;
+  }
+
+  const prereleaseChannel = app.getVersion().match(/-([a-z]+)(?:\.|$)/i)?.[1];
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.allowPrerelease = Boolean(prereleaseChannel);
+
+  autoUpdater.on('checking-for-update', () => sendUpdateState({ state: 'checking', message: 'Перевіряємо оновлення…' }));
+  autoUpdater.on('update-available', info => sendUpdateState({ state: 'available', version: info.version, progress: 0, message: `Завантажуємо UKRA ${info.version}…` }));
+  autoUpdater.on('update-not-available', info => sendUpdateState({ state: 'not-available', version: info.version || app.getVersion(), progress: 0, message: 'У вас найновіша версія.' }));
+  autoUpdater.on('download-progress', progress => sendUpdateState({ state: 'downloading', progress: Math.max(0, Math.min(100, Math.round(progress.percent || 0))), message: `Завантаження: ${Math.round(progress.percent || 0)}%` }));
+  autoUpdater.on('error', error => {
+    console.error('Automatic update failed:', error);
+    sendUpdateState({ state: 'error', message: 'Автооновлення тимчасово недоступне.' });
+  });
+  autoUpdater.on('update-downloaded', async info => {
+    sendUpdateState({ state: 'downloaded', version: info.version, progress: 100, message: `UKRA ${info.version} готова до встановлення.` });
+    if (updatePromptOpen || !mainWindow || mainWindow.isDestroyed()) return;
+    updatePromptOpen = true;
+    const result = await dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'Оновлення UKRA готове',
+      message: `UKRA ${info.version} вже завантажена.`,
+      detail: 'Перезапустити програму зараз? Стара встановлена версія буде автоматично замінена новою.',
+      buttons: ['Перезапустити зараз', 'Пізніше'],
+      defaultId: 0,
+      cancelId: 1,
+      noLink: true
+    });
+    updatePromptOpen = false;
+    if (result.response === 0) installDownloadedUpdate();
+  });
+
+  const startChecks = () => {
+    sendUpdateState({ state: 'idle', version: app.getVersion(), progress: 0, message: `Версія ${app.getVersion()}` });
+    setTimeout(() => checkForUpdates(false), 5000);
+    updateCheckTimer = setInterval(() => checkForUpdates(false), 6 * 60 * 60 * 1000);
+  };
+  if (mainWindow.webContents.isLoading()) mainWindow.webContents.once('did-finish-load', startChecks);
+  else startChecks();
+}
 
 function storePath() {
   return path.join(app.getPath('userData'), 'projects.json');
@@ -189,6 +279,13 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  session.defaultSession.setPermissionCheckHandler((_webContents, permission, requestingOrigin) => {
+    return permission === 'media' && requestingOrigin.startsWith('file://');
+  });
+  session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
+    const trusted = webContents === mainWindow?.webContents && webContents.getURL().startsWith('file://');
+    callback(permission === 'media' && trusted);
+  });
   ipcMain.handle('projects:list', () => mutateProjects(async projects => ensureUniqueProjectNames(projects)));
   ipcMain.handle('projects:save', (_event, project) => mutateProjects(async projects => {
     const now = new Date().toISOString();
@@ -336,8 +433,13 @@ app.whenReady().then(() => {
     mainWindow?.webContents.focus();
     return true;
   });
+  ipcMain.handle('app:version', () => app.getVersion());
+  ipcMain.handle('updates:status', () => updateState);
+  ipcMain.handle('updates:check', () => checkForUpdates(true));
+  ipcMain.handle('updates:install', () => installDownloadedUpdate());
   ipcMain.handle('app:openDataFolder', () => shell.openPath(path.dirname(storePath())));
   createWindow();
+  setupAutoUpdater();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
@@ -346,4 +448,8 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
+});
+
+app.on('before-quit', () => {
+  if (updateCheckTimer) clearInterval(updateCheckTimer);
 });

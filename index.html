@@ -3,9 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; worker-src blob:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none';" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; worker-src blob:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none';" />
     <title>UKRA</title>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="messenger.css" />
   </head>
   <body>
     <div class="ambient ambient-one"></div>
@@ -24,6 +25,9 @@
           </button>
           <span class="moon-icon">☾</span>
         </div>
+        <button id="messengerButton" class="icon-button messenger-launch-button" title="UKRA Messenger" aria-label="Відкрити месенджер" data-open-messenger>
+          <svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 4v-15Z"/><path d="M8 10h8M8 13h5"/></svg><i id="messengerUnreadBadge" hidden></i>
+        </button>
         <button id="settingsButton" class="icon-button" title="Налаштування" aria-label="Відкрити налаштування">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.86 2.86-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21H9.55v-.09A1.7 1.7 0 0 0 8.5 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.86-2.86.06-.06A1.7 1.7 0 0 0 4.1 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H2V9.55h.4A1.7 1.7 0 0 0 4.1 8.5a1.7 1.7 0 0 0-.34-1.88l-.06-.06L6.56 3.7l.06.06A1.7 1.7 0 0 0 8.5 4.1a1.7 1.7 0 0 0 1-.6A1.7 1.7 0 0 0 9.9 2.4V2h4.05v.4a1.7 1.7 0 0 0 1.05 1.7 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.86 2.86-.06.06A1.7 1.7 0 0 0 19.4 8.5a1.7 1.7 0 0 0 .6 1 1.7 1.7 0 0 0 1.1.4h.4v4.05h-.4A1.7 1.7 0 0 0 19.4 15Z"/></svg>
         </button>
@@ -45,6 +49,7 @@
             <button data-native-filter="document"><span>Aa</span> Document</button>
             <button data-native-filter="board"><span>✓</span> Task Board</button>
             <button data-native-filter="canvas"><span>✦</span> Design</button>
+            <button class="native-messenger-button" data-open-messenger><span>✉</span> Messenger</button>
             <div class="native-sidebar-note"><b>Native design</b><span>Компактний інтерфейс із Rust-концепту.</span></div>
           </aside>
           <div class="home-content">
@@ -88,6 +93,69 @@
           <p>Створіть перший проєкт для коду або таблицю.</p>
           <button id="emptyCreateButton" class="secondary-button">Створити проєкт</button>
         </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="messengerView" class="view workspace-view messenger-view">
+        <div class="messenger-shell">
+          <aside class="messenger-sidebar">
+            <div class="messenger-sidebar-top">
+              <button id="messengerHomeButton" class="back-button">‹ <span>Проєкти</span></button>
+              <div class="messenger-wordmark"><span>U</span><div><small>UKRA</small><b>Messenger</b></div></div>
+            </div>
+            <button id="messengerProfileButton" class="messenger-profile-card">
+              <span id="messengerAvatar">U</span>
+              <span><b id="messengerProfileName">Створити профіль</b><small id="messengerConnectionStatus">Не підключено</small></span>
+              <i>•••</i>
+            </button>
+            <div class="messenger-search-box">
+              <span>⌕</span>
+              <input id="messengerUserSearch" maxlength="32" placeholder="Точний нікнейм" autocomplete="off" />
+              <button id="messengerSearchButton" title="Знайти">→</button>
+            </div>
+            <div class="messenger-sidebar-actions">
+              <button id="messengerNewGroupButton"><span>＋</span> Нова група</button>
+            </div>
+            <p class="messenger-list-label">ЧАТИ</p>
+            <div id="messengerConversationList" class="messenger-conversation-list"></div>
+            <div class="messenger-network-note"><span id="messengerNetworkDot"></span><p><b>P2P-з'єднання</b><small>Повідомлення й дзвінки йдуть напряму між пристроями.</small></p></div>
+          </aside>
+
+          <section class="messenger-chat-pane">
+            <div id="messengerWelcome" class="messenger-welcome">
+              <div class="messenger-welcome-icon">✉</div>
+              <h2>Ваші розмови — тут</h2>
+              <p>Знайдіть користувача за точним нікнеймом або створіть груповий чат.</p>
+              <button id="messengerWelcomeSearchButton" class="accent-button">Знайти користувача</button>
+            </div>
+            <div id="messengerActiveChat" class="messenger-active-chat" hidden>
+              <header class="messenger-chat-header">
+                <div class="messenger-chat-identity"><span id="messengerChatAvatar">U</span><div><b id="messengerChatTitle"></b><small id="messengerChatStatus"></small></div></div>
+                <div class="messenger-call-actions">
+                  <button id="messengerAudioCallButton" title="Аудіодзвінок" aria-label="Аудіодзвінок"><svg viewBox="0 0 24 24"><path d="M6 3h4l2 5-3 2a15 15 0 0 0 5 5l2-3 5 2v4c0 2-2 3-4 3C9 20 4 15 3 7c0-2 1-4 3-4Z"/></svg></button>
+                  <button id="messengerVideoCallButton" title="Відеодзвінок" aria-label="Відеодзвінок"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg></button>
+                </div>
+              </header>
+              <div id="messengerMessages" class="messenger-messages"></div>
+              <form id="messengerComposer" class="messenger-composer">
+                <textarea id="messengerMessageInput" rows="1" maxlength="4000" placeholder="Написати повідомлення…"></textarea>
+                <button id="messengerSendButton" type="submit" title="Надіслати">↑</button>
+              </form>
+            </div>
+          </section>
+        </div>
+
+        <div id="messengerCallPanel" class="messenger-call-panel" hidden>
+          <div class="messenger-call-stage">
+            <video id="messengerRemoteVideo" autoplay playsinline></video>
+            <div id="messengerCallFallback" class="messenger-call-fallback"><span id="messengerCallAvatar">U</span><h2 id="messengerCallName"></h2><p id="messengerCallState">З'єднання…</p></div>
+            <video id="messengerLocalVideo" autoplay muted playsinline></video>
+          </div>
+          <div class="messenger-call-controls">
+            <button id="messengerMuteButton" title="Мікрофон">🎙</button>
+            <button id="messengerCameraButton" title="Камера">◉</button>
+            <button id="messengerHangupButton" class="hangup" title="Завершити">×</button>
           </div>
         </div>
       </section>
@@ -373,6 +441,17 @@
           </label>
         </section>
 
+        <section class="settings-section settings-list">
+          <div class="settings-row update-settings-row">
+            <span><b>Оновлення UKRA</b><small id="updateStatusText" aria-live="polite">Перевірка доступності…</small></span>
+            <div class="update-settings-actions">
+              <span id="appVersionLabel">v0.6.0-beta.2</span>
+              <button id="checkUpdatesButton" class="secondary-button">Перевірити</button>
+            </div>
+          </div>
+          <div id="updateProgressTrack" class="update-progress-track" hidden><i id="updateProgressBar"></i></div>
+        </section>
+
         <div class="settings-actions">
           <button id="resetSettingsButton" class="secondary-button">Скинути</button>
           <button id="doneSettingsButton" class="accent-button">Готово</button>
@@ -428,7 +507,48 @@
       </div>
     </div>
 
+    <div id="messengerProfileModal" class="modal-backdrop" aria-hidden="true" inert>
+      <div class="modal messenger-profile-modal" role="dialog" aria-modal="true" aria-labelledby="messengerProfileModalTitle">
+        <button id="closeMessengerProfileButton" class="modal-close" aria-label="Закрити">×</button>
+        <p class="eyebrow">UKRA MESSENGER</p>
+        <h2 id="messengerProfileModalTitle">Ваш псевдонім</h2>
+        <p class="modal-copy">Без пароля та пошти. Інші користувачі шукатимуть вас за цим точним ім'ям.</p>
+        <label class="field-label" for="messengerNicknameInput">Нікнейм</label>
+        <input id="messengerNicknameInput" class="name-input" maxlength="32" placeholder="Наприклад, yukra" autocomplete="off" />
+        <p id="messengerNicknameHint" class="messenger-form-hint">Від 3 до 32 символів. Нікнейм зберігається лише на цьому комп'ютері.</p>
+        <button id="saveMessengerProfileButton" class="modal-create-button">Підключитися <span>→</span></button>
+      </div>
+    </div>
+
+    <div id="messengerGroupModal" class="modal-backdrop" aria-hidden="true" inert>
+      <div class="modal messenger-group-modal" role="dialog" aria-modal="true" aria-labelledby="messengerGroupModalTitle">
+        <button id="closeMessengerGroupButton" class="modal-close" aria-label="Закрити">×</button>
+        <p class="eyebrow">NEW CONVERSATION</p>
+        <h2 id="messengerGroupModalTitle">Нова група</h2>
+        <label class="field-label" for="messengerGroupName">Назва групи</label>
+        <input id="messengerGroupName" class="name-input" maxlength="48" placeholder="Команда UKRA" />
+        <label class="field-label" for="messengerGroupMembers">Нікнейми учасників</label>
+        <textarea id="messengerGroupMembers" class="task-details-input" rows="3" maxlength="400" placeholder="anna, maks, yukra-team"></textarea>
+        <p id="messengerGroupHint" class="messenger-form-hint">Введіть точні нікнейми через кому.</p>
+        <button id="createMessengerGroupButton" class="modal-create-button">Створити групу <span>→</span></button>
+      </div>
+    </div>
+
+    <div id="messengerIncomingCallModal" class="modal-backdrop messenger-call-modal" aria-hidden="true" inert>
+      <div class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="messengerIncomingCaller">
+        <div class="incoming-call-pulse"><span id="messengerIncomingAvatar">U</span></div>
+        <p class="eyebrow" id="messengerIncomingKind">ВХІДНИЙ ДЗВІНОК</p>
+        <h2 id="messengerIncomingCaller">Користувач</h2>
+        <div class="incoming-call-actions">
+          <button id="messengerDeclineCallButton" class="danger-button">Відхилити</button>
+          <button id="messengerAcceptCallButton" class="accent-button">Прийняти</button>
+        </div>
+      </div>
+    </div>
+
     <div id="toast" class="toast"><span>✓</span><p></p></div>
+    <script src="vendor/peerjs.min.js"></script>
     <script src="renderer.js"></script>
+    <script src="messenger.js"></script>
   </body>
 </html>

@@ -56,6 +56,8 @@ function loadSettings() {
 
 let appSettings = loadSettings();
 const systemThemeQuery = window.matchMedia('(prefers-color-scheme: light)');
+let updateReady = false;
+let currentAppVersion = '';
 
 function id() { return `${Date.now()}-${Math.random().toString(16).slice(2)}`; }
 function escapeHtml(value = '') { return String(value).replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;' })[char]); }
@@ -154,6 +156,42 @@ function setTheme(light) {
 function setSetting(key, value) {
   appSettings = { ...appSettings, [key]: value };
   applySettings();
+}
+
+function applyUpdateStatus(status = {}) {
+  const text = $('#updateStatusText');
+  const button = $('#checkUpdatesButton');
+  const track = $('#updateProgressTrack');
+  const bar = $('#updateProgressBar');
+  if (!text || !button || !track || !bar) return;
+  const messages = {
+    idle: currentAppVersion ? `Встановлено версію ${currentAppVersion}.` : 'Автоматичні оновлення увімкнено.',
+    checking: 'Перевіряємо наявність нової версії…',
+    available: status.version ? `Знайдено UKRA ${status.version}. Завантаження почалося.` : 'Знайдено нову версію.',
+    downloading: status.message || `Завантаження: ${status.progress || 0}%`,
+    downloaded: status.version ? `UKRA ${status.version} готова. Перезапустіть програму.` : 'Оновлення готове до встановлення.',
+    'not-available': 'У вас найновіша версія.',
+    error: status.message || 'Не вдалося перевірити оновлення.',
+    development: status.message || 'Автооновлення працює у встановленій Windows-версії.',
+    'manual-only': status.message || 'Для цієї системи оновлення встановлюються вручну.'
+  };
+  text.textContent = status.message || messages[status.state] || messages.idle;
+  updateReady = status.state === 'downloaded';
+  const busy = ['checking', 'available', 'downloading'].includes(status.state);
+  button.disabled = busy || ['development', 'manual-only'].includes(status.state);
+  button.textContent = updateReady ? 'Перезапустити' : status.state === 'downloading' ? `${status.progress || 0}%` : status.state === 'manual-only' ? 'Вручну' : 'Перевірити';
+  button.classList.toggle('update-ready', updateReady);
+  const showProgress = ['available', 'downloading'].includes(status.state);
+  track.hidden = !showProgress;
+  bar.style.width = `${showProgress ? Math.max(2, Number(status.progress) || 2) : 0}%`;
+}
+
+async function initUpdateUI() {
+  if (!window.ukra?.getAppVersion) return;
+  currentAppVersion = await window.ukra.getAppVersion();
+  $('#appVersionLabel').textContent = `v${currentAppVersion}`;
+  window.ukra.onUpdateStatus(applyUpdateStatus);
+  applyUpdateStatus(await window.ukra.getUpdateStatus());
 }
 
 function showView(viewId) {
@@ -1675,6 +1713,10 @@ function setupEvents() {
   $('#settingsCompact').addEventListener('change', event => setSetting('compact', event.target.checked));
   $('#settingsAnimations').addEventListener('change', event => setSetting('animations', event.target.checked));
   $('#settingsAutosave').addEventListener('change', event => setSetting('autosave', event.target.checked));
+  $('#checkUpdatesButton').addEventListener('click', async () => {
+    if (updateReady) await window.ukra.installUpdate();
+    else applyUpdateStatus(await window.ukra.checkForUpdates());
+  });
   systemThemeQuery.addEventListener('change', () => { if (appSettings.theme === 'system') applySettings({ persist: false }); });
   [$('#createButton'), $('#emptyCreateButton')].forEach(button => button.addEventListener('click', openModal));
   $('#closeModalButton').addEventListener('click', closeModal);
@@ -1975,6 +2017,9 @@ async function init() {
   state.projects = await window.ukra.listProjects();
   renderProjects();
   setupEvents();
+  initUpdateUI();
 }
 
+window.ukraNavigate = showView;
+window.ukraToast = showToast;
 init();
