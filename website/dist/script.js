@@ -1,8 +1,8 @@
 const APP = Object.freeze({
-  version: '0.5.0',
-  releaseTag: 'v0.5.0',
-  windowsAsset: 'UKRA-0.5.0-Windows-x64.exe',
-  macAsset: 'UKRA-0.5.0-mac-universal.zip'
+  version: '0.6.0-beta.2',
+  releaseTag: 'v0.6.0-beta.2',
+  windowsAsset: 'UKRA-Setup-0.6.0-beta.2.exe',
+  macAsset: 'UKRA-0.6.0-beta.2-mac-universal.zip'
 });
 
 function releaseBaseUrl() {

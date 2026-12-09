@@ -4,14 +4,14 @@
 
 ## Завантаження застосунку
 
-Кнопки автоматично ведуть у GitHub Release `v0.5.0` на два окремі файли:
+Кнопки автоматично ведуть у GitHub Pre-release `v0.6.0-beta.2` на два окремі файли:
 
 ```text
-UKRA-0.5.0-Windows-x64.exe
-UKRA-0.5.0-mac-universal.zip
+UKRA-Setup-0.6.0-beta.2.exe
+UKRA-0.6.0-beta.2-mac-universal.zip
 ```
 
-Windows і macOS потребують різних збірок. Mac ZIP універсальний для Intel та Apple Silicon, але без Apple-підпису, тому для першого запуску треба скористатися правим кліком → Open.
+Windows Setup встановлює UKRA й надалі автоматично замінює встановлену версію новою. Mac ZIP універсальний для Intel та Apple Silicon, але без Apple-підпису, тому для першого запуску треба скористатися правим кліком → Open; автооновлення macOS поки недоступне.
 
 Workflow `.github/workflows/release.yml` збирає обидва файли на Windows та macOS runner і публікує їх у Release.
 
@@ -22,8 +22,8 @@ Workflow `.github/workflows/release.yml` збирає обидва файли н
 3. Створіть і надішліть тег релізу:
 
 ```powershell
-git tag v0.5.0
-git push origin v0.5.0
+git tag v0.6.0-beta.2
+git push origin v0.6.0-beta.2
 ```
 
 4. Дочекайтеся workflow `Build Windows and Mac release`.

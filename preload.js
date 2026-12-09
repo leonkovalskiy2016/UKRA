@@ -12,5 +12,10 @@ contextBridge.exposeInMainWorld('ukra', {
   exportCanvasPng: payload => ipcRenderer.invoke('canvas:exportPng', payload),
   importDesignImage: () => ipcRenderer.invoke('design:importImage'),
   focusWindow: () => ipcRenderer.invoke('app:focus'),
-  openDataFolder: () => ipcRenderer.invoke('app:openDataFolder')
+  openDataFolder: () => ipcRenderer.invoke('app:openDataFolder'),
+  getAppVersion: () => ipcRenderer.invoke('app:version'),
+  getUpdateStatus: () => ipcRenderer.invoke('updates:status'),
+  checkForUpdates: () => ipcRenderer.invoke('updates:check'),
+  installUpdate: () => ipcRenderer.invoke('updates:install'),
+  onUpdateStatus: callback => ipcRenderer.on('updates:status', (_event, status) => callback(status))
 });

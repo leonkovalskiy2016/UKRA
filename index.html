@@ -441,6 +441,17 @@
           </label>
         </section>
 
+        <section class="settings-section settings-list">
+          <div class="settings-row update-settings-row">
+            <span><b>Оновлення UKRA</b><small id="updateStatusText" aria-live="polite">Перевірка доступності…</small></span>
+            <div class="update-settings-actions">
+              <span id="appVersionLabel">v0.6.0-beta.2</span>
+              <button id="checkUpdatesButton" class="secondary-button">Перевірити</button>
+            </div>
+          </div>
+          <div id="updateProgressTrack" class="update-progress-track" hidden><i id="updateProgressBar"></i></div>
+        </section>
+
         <div class="settings-actions">
           <button id="resetSettingsButton" class="secondary-button">Скинути</button>
           <button id="doneSettingsButton" class="accent-button">Готово</button>
