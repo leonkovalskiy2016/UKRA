@@ -8,7 +8,7 @@ on:
       tag:
         description: Release tag
         required: true
-        default: v0.6.0-beta.2
+        default: v0.6.0-beta.3
 
 permissions:
   contents: write

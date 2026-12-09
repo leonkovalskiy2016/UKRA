@@ -18,7 +18,11 @@
     currentCall: null,
     pendingCall: null,
     localStream: null,
-    connectingProfile: false
+    connectingProfile: false,
+    deliveryTimers: new Map(),
+    retryTimer: null,
+    soundContext: null,
+    ringtoneTimer: null
   };
 
   function loadJson(key, fallback) {
@@ -94,6 +98,54 @@
 
   function escapeMessengerHtml(value) {
     return String(value || '').replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;' })[char]);
+  }
+
+  function messengerAudioContext() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!messenger.soundContext) messenger.soundContext = new AudioContextClass();
+    if (messenger.soundContext.state === 'suspended') messenger.soundContext.resume().catch(() => {});
+    return messenger.soundContext;
+  }
+
+  function playToneSequence(notes, volume = 0.045) {
+    const context = messengerAudioContext();
+    if (!context) return;
+    let cursor = context.currentTime + 0.015;
+    notes.forEach(([frequency, duration, pause = 0.04, type = 'sine']) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, cursor);
+      gain.gain.setValueAtTime(0.0001, cursor);
+      gain.gain.exponentialRampToValueAtTime(volume, cursor + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, cursor + duration);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(cursor);
+      oscillator.stop(cursor + duration + 0.02);
+      cursor += duration + pause;
+    });
+  }
+
+  function playMessengerSound(kind) {
+    if (kind === 'sent') playToneSequence([[740, 0.07, 0.025], [980, 0.09, 0]], 0.035);
+    else if (kind === 'received') playToneSequence([[880, 0.08, 0.035], [660, 0.12, 0]], 0.04);
+    else if (kind === 'incoming-call') playToneSequence([[659, 0.18, 0.08], [880, 0.24, 0]], 0.055);
+    else if (kind === 'outgoing-call') playToneSequence([[440, 0.32, 0]], 0.04);
+    else if (kind === 'call-ended') playToneSequence([[520, 0.1, 0.035, 'triangle'], [330, 0.2, 0, 'triangle']], 0.05);
+  }
+
+  function stopRingtone() {
+    if (messenger.ringtoneTimer) clearInterval(messenger.ringtoneTimer);
+    messenger.ringtoneTimer = null;
+  }
+
+  function startRingtone(kind) {
+    stopRingtone();
+    const play = () => playMessengerSound(kind);
+    play();
+    messenger.ringtoneTimer = setInterval(play, kind === 'incoming-call' ? 1400 : 1900);
   }
 
   async function peerIdFor(nickname) {
@@ -369,6 +421,7 @@
         messenger.connectingProfile = false;
         setConnectionStatus('online', 'Онлайн');
         renderMessenger();
+        setTimeout(retryPendingMessages, 800);
         resolve();
       });
       peer.on('connection', async connection => {
@@ -384,6 +437,7 @@
       });
       peer.on('error', peerError => {
         if (peerError?.type === 'unavailable-id') fail(new Error('Цей нікнейм уже використовується онлайн. Оберіть інший.'));
+        else if (peerError?.type === 'peer-unavailable') return;
         else if (!settled) fail(new Error('Не вдалося підключитися: ' + (peerError?.type || 'мережева помилка')));
         else {
           setConnectionStatus('error', 'Зв\'язок перервано');
@@ -403,13 +457,67 @@
     if (messenger.activeId !== conversation.id || !messengerVisible) conversation.unread = (conversation.unread || 0) + 1;
     persistMessenger();
     renderMessenger();
+    playMessengerSound('received');
+  }
+
+  function clearDeliveryTimer(messageIdValue) {
+    const timer = messenger.deliveryTimers.get(String(messageIdValue));
+    if (timer) clearTimeout(timer);
+    messenger.deliveryTimers.delete(String(messageIdValue));
+  }
+
+  function findMessage(messageIdValue) {
+    for (const conversation of messenger.conversations) {
+      const message = conversation.messages.find(item => item.id === String(messageIdValue));
+      if (message) return { conversation, message };
+    }
+    return null;
+  }
+
+  function scheduleDeliveryTimeout(messageIdValue, timeout = 12000) {
+    clearDeliveryTimer(messageIdValue);
+    messenger.deliveryTimers.set(String(messageIdValue), setTimeout(() => {
+      messenger.deliveryTimers.delete(String(messageIdValue));
+      const found = findMessage(messageIdValue);
+      if (!found || found.message.status !== 'sending') return;
+      found.message.status = 'failed';
+      persistMessenger();
+      renderMessenger();
+    }, timeout));
+  }
+
+  async function retryPendingMessages() {
+    if (!messenger.peerReady || !messenger.profile) return;
+    const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+    for (const conversation of messenger.conversations) {
+      if (conversation.kind !== 'direct') continue;
+      const pending = conversation.messages.filter(message =>
+        normalizeNickname(message.from) === normalizeNickname(messenger.profile.nickname)
+        && message.sentAt >= cutoff
+        && ['sending', 'failed'].includes(message.status)
+      );
+      if (!pending.length) continue;
+      try {
+        const connection = await ensureConnection(conversation.name, 6000);
+        pending.forEach(message => {
+          message.status = 'sending';
+          connection.send({ type: 'message', version: PROTOCOL_VERSION, id: message.id, from: messenger.profile.nickname, text: message.text, sentAt: message.sentAt });
+          scheduleDeliveryTimeout(message.id);
+        });
+      } catch {}
+    }
+    persistMessenger();
+    renderMessenger();
   }
 
   function handlePeerPayload(payload, sender, connection) {
     if (payload.type === 'ack') {
       messenger.conversations.forEach(conversation => {
         const message = conversation.messages.find(item => item.id === String(payload.id));
-        if (message) message.status = 'delivered';
+        if (message) {
+          message.status = 'delivered';
+          clearDeliveryTimer(message.id);
+        }
       });
       persistMessenger();
       renderMessenger();
@@ -472,6 +580,7 @@
     resizeComposer();
     persistMessenger();
     renderMessenger();
+    playMessengerSound('sent');
 
     const payload = { type: 'message', version: PROTOCOL_VERSION, id: message.id, from: messenger.profile.nickname, text, sentAt: message.sentAt };
     let targets = [];
@@ -481,7 +590,8 @@
       payload.group = { id: conversation.id, name: conversation.name, members: conversation.members };
     }
     const results = await Promise.allSettled(targets.map(target => deliverToNickname(target, payload)));
-    message.status = results.some(result => result.status === 'fulfilled') ? 'delivered' : 'failed';
+    if (results.some(result => result.status === 'fulfilled')) scheduleDeliveryTimeout(message.id);
+    else message.status = 'failed';
     persistMessenger();
     renderMessenger();
     if (message.status === 'failed') window.ukraToast?.('Зараз ніхто з адресатів не в мережі');
@@ -561,12 +671,16 @@
     $m('#messengerIncomingAvatar').textContent = initials(nickname);
     $m('#messengerIncomingKind').textContent = messenger.pendingCall.kind === 'video' ? 'ВХІДНИЙ ВІДЕОДЗВІНОК' : 'ВХІДНИЙ АУДІОДЗВІНОК';
     setMessengerModal('#messengerIncomingCallModal', true);
-    call.on('close', closeIncomingCall);
+    startRingtone('incoming-call');
+    call.on('close', () => closeIncomingCall(true));
   }
 
-  function closeIncomingCall() {
+  function closeIncomingCall(playEndSound = false) {
+    const hadPendingCall = Boolean(messenger.pendingCall);
     messenger.pendingCall = null;
+    stopRingtone();
     setMessengerModal('#messengerIncomingCallModal', false);
+    if (playEndSound && hadPendingCall) playMessengerSound('call-ended');
   }
 
   async function acceptIncomingCall() {
@@ -575,7 +689,7 @@
     try {
       const stream = await mediaStream(pending.kind);
       pending.call.answer(stream);
-      closeIncomingCall();
+      closeIncomingCall(false);
       directConversation(pending.nickname, true);
       showMessenger();
       beginCall(pending.call, pending.nickname, pending.kind, stream, false);
@@ -587,8 +701,9 @@
   }
 
   function declineIncomingCall() {
-    messenger.pendingCall?.call.close();
-    closeIncomingCall();
+    const pending = messenger.pendingCall;
+    closeIncomingCall(true);
+    pending?.call.close();
   }
 
   function beginCall(call, nickname, kind, stream, outgoing) {
@@ -605,7 +720,9 @@
     $m('#messengerCameraButton').disabled = kind !== 'video';
     $m('#messengerMuteButton').classList.remove('off');
     $m('#messengerCameraButton').classList.remove('off');
+    if (outgoing) startRingtone('outgoing-call');
     call.on('stream', remoteStream => {
+      stopRingtone();
       $m('#messengerRemoteVideo').srcObject = remoteStream;
       $m('#messengerCallState').textContent = 'З\'єднано';
       const hasVideo = remoteStream.getVideoTracks().length > 0;
@@ -615,9 +732,10 @@
     call.on('error', () => { window.ukraToast?.('Дзвінок перервано'); endCall(); });
   }
 
-  function endCall() {
+  function endCall(playEndSound = true) {
     const current = messenger.currentCall;
     messenger.currentCall = null;
+    stopRingtone();
     if (current?.call?.open) current.call.close();
     messenger.localStream?.getTracks().forEach(track => track.stop());
     messenger.localStream = null;
@@ -626,6 +744,7 @@
     remote.srcObject?.getTracks?.().forEach(track => track.stop());
     remote.srcObject = null; local.srcObject = null;
     $m('#messengerCallPanel').hidden = true;
+    if (current && playEndSound) playMessengerSound('call-ended');
   }
 
   function toggleTrack(kind, buttonSelector) {
@@ -694,7 +813,10 @@
     $m('#messengerProfileModal').addEventListener('click', event => { if (event.target === event.currentTarget) closeProfileModal(); });
     $m('#messengerGroupModal').addEventListener('click', event => { if (event.target === event.currentTarget) closeGroupModal(); });
     window.addEventListener('beforeunload', () => {
-      endCall();
+      if (messenger.retryTimer) clearInterval(messenger.retryTimer);
+      messenger.deliveryTimers.forEach(timer => clearTimeout(timer));
+      stopRingtone();
+      endCall(false);
       messenger.peer?.destroy();
     });
   }
@@ -707,6 +829,7 @@
     loadMessengerData();
     setupMessengerEvents();
     renderMessenger();
+    messenger.retryTimer = setInterval(retryPendingMessages, 45000);
     if (messenger.profile) connectProfile(messenger.profile.nickname, false).catch(() => {});
   }
 
